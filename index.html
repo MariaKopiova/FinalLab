@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Платформа для управления инвестиционным портфелем: отслеживание активов, доходности, аллокации и оценки рисков.">
+  <title>InvestPulse — Управление инвестиционным портфелем</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <a href="#main-content" class="skip-link">Перейти к основному контенту</a>
+
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <header class="header">
+    <div class="container header__inner">
+      <a href="#" class="logo" aria-label="InvestPulse — На главную">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
+          <polyline points="16 7 22 7 22 13"></polyline>
+        </svg>
+        <span>InvestPulse</span>
+      </a>
+
+      <div class="header__actions">
+        <button type="button" id="theme-toggle" class="btn btn--secondary" aria-label="Переключить на тёмную тему">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"></circle>
+            <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
+          </svg>
+          <span class="sr-only" id="theme-status">Включить тёмную тему</span>
+          <span aria-hidden="true" id="theme-label">Тёмная тема</span>
+        </button>
+
+        <button type="button" id="open-modal-btn" class="btn btn--primary">
+          + Добавить актив
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="container main-content" tabindex="-1">
+    <h1 class="page-title">Обзор инвестиционного портфеля</h1>
+
+    <section aria-labelledby="kpi-heading" class="kpi-grid">
+      <h2 id="kpi-heading" class="sr-only">Ключевые показатели портфеля</h2>
+
+      <article class="card kpi-card">
+        <span class="kpi-card__label">Общая стоимость</span>
+        <strong class="kpi-card__value" data-counter="1450000" data-suffix=" ₽">0 ₽</strong>
+        <span class="badge badge--success">+14.2% за год</span>
+      </article>
+
+      <article class="card kpi-card">
+        <span class="kpi-card__label">Чистая доходность (XIRR)</span>
+        <strong class="kpi-card__value" data-counter="18.4" data-decimals="1" data-suffix="%">0%</strong>
+        <span class="badge badge--success">Выше индекса МосБиржи</span>
+      </article>
+
+      <article class="card kpi-card">
+        <span class="kpi-card__label">Коэффициент Шарпа (Риск)</span>
+        <strong class="kpi-card__value" data-counter="1.65" data-decimals="2">0</strong>
+        <span class="badge badge--neutral">Умеренный риск</span>
+      </article>
+    </section>
+
+    <section class="tabs-section" aria-label="Детализация портфеля">
+      <div role="tablist" aria-label="Разделы портфеля" class="tablist">
+        <button type="button" role="tab" id="tab-assets" aria-selected="true" aria-controls="panel-assets" tabindex="0" class="tab-btn">
+          Активы (<span id="assets-count">0</span>)
+        </button>
+        <button type="button" role="tab" id="tab-allocation" aria-selected="false" aria-controls="panel-allocation" tabindex="-1" class="tab-btn">
+          Аллокация
+        </button>
+        <button type="button" role="tab" id="tab-risks" aria-selected="false" aria-controls="panel-risks" tabindex="-1" class="tab-btn">
+          Риски и FAQ
+        </button>
+      </div>
+
+      <div id="panel-assets" role="tabpanel" aria-labelledby="tab-assets" class="tab-panel">
+
+        <div id="assets-skeleton" class="skeleton-wrapper" aria-hidden="true">
+          <div class="skeleton-row"></div>
+          <div class="skeleton-row"></div>
+          <div class="skeleton-row"></div>
+        </div>
+
+        <div id="empty-state" class="empty-state hidden">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+            <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+          </svg>
+          <h3>В портфеле пока нет активов</h3>
+          <p>Добавьте акции, облигации или фонды, чтобы начать отслеживать доходность и риски.</p>
+          <button type="button" class="btn btn--primary" id="empty-add-btn">Добавить первый актив</button>
+        </div>
+
+        <div id="assets-table-wrapper" class="table-responsive hidden">
+          <table class="assets-table">
+            <thead>
+              <tr>
+                <th scope="col">Тикер / Название</th>
+                <th scope="col">Класс</th>
+                <th scope="col">Сумма (₽)</th>
+                <th scope="col">Доходность</th>
+                <th scope="col"><span class="sr-only">Действия</span></th>
+              </tr>
+            </thead>
+            <tbody id="assets-list"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="panel-allocation" role="tabpanel" aria-labelledby="tab-allocation" class="tab-panel" hidden>
+        <div class="card">
+          <h2 class="section-subtitle">Распределение по классам активов</h2>
+          <div id="allocation-bars" class="allocation-list"></div>
+        </div>
+      </div>
+
+      <div id="panel-risks" role="tabpanel" aria-labelledby="tab-risks" class="tab-panel" hidden>
+        <div class="accordion" id="risks-accordion">
+          <div class="accordion__item">
+            <h3>
+              <button type="button" class="accordion__trigger" aria-expanded="false" aria-controls="acc-panel-1" id="acc-btn-1">
+                <span>Волатильность и просадка (Max Drawdown)</span>
+                <span class="accordion__icon" aria-hidden="true">+</span>
+              </button>
+            </h3>
+            <div id="acc-panel-1" role="region" aria-labelledby="acc-btn-1" class="accordion__panel" hidden>
+              <div class="accordion__content">
+                <p>Максимальная историческая просадка вашего текущего набора активов составляет <strong>-11.4%</strong>. Это ниже среднерыночного уровня за счёт доли облигаций федерального займа.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion__item">
+            <h3>
+              <button type="button" class="accordion__trigger" aria-expanded="false" aria-controls="acc-panel-2" id="acc-btn-2">
+                <span>Валютный и страновой риск</span>
+                <span class="accordion__icon" aria-hidden="true">+</span>
+              </button>
+            </h3>
+            <div id="acc-panel-2" role="region" aria-labelledby="acc-btn-2" class="accordion__panel" hidden>
+              <div class="accordion__content">
+                <p>82% активов номинированы в рублях, 18% привязаны к замещающим облигациям и золоту. Рекомендуется поддерживать долю защитных активов не ниже 15%.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion__item">
+            <h3>
+              <button type="button" class="accordion__trigger" aria-expanded="false" aria-controls="acc-panel-3" id="acc-btn-3">
+                <span>Рекомендации по ребалансировке</span>
+                <span class="accordion__icon" aria-hidden="true">+</span>
+              </button>
+            </h3>
+            <div id="acc-panel-3" role="region" aria-labelledby="acc-btn-3" class="accordion__panel" hidden>
+              <div class="accordion__content">
+                <p>Отклонение от целевой аллокации не превышает 3%. Плановая ребалансировка рекомендуется через 45 дней или при росте доли акций выше 65%.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="asset-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+    <div class="modal">
+      <div class="modal__header">
+        <h2 id="modal-title">Добавить актив в портфель</h2>
+        <button type="button" id="close-modal-btn" class="icon-btn" aria-label="Закрыть модальное окно">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <form id="asset-form" novalidate>
+        <div class="form-group">
+          <label for="asset-ticker">Тикер актива <span aria-hidden="true">*</span></label>
+          <input type="text" id="asset-ticker" name="ticker" placeholder="Например: SBER или OFZ26238" required minlength="2" maxlength="10" autocomplete="off" aria-describedby="error-ticker">
+          <span class="error-msg" id="error-ticker" aria-live="polite"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="asset-name">Название компании / бумаги <span aria-hidden="true">*</span></label>
+          <input type="text" id="asset-name" name="name" placeholder="Например: Сбербанк ПАО" required minlength="3" autocomplete="off" aria-describedby="error-name">
+       <span class="error-msg" id="error-name" aria-live="polite"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="asset-type">Класс актива <span aria-hidden="true">*</span></label>
+          <select id="asset-type" name="type">
+            <option value="Акции">Акции</option>
+            <option value="Облигации">Облигации</option>
+            <option value="Фонды / Золото">Фонды / Золото</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="asset-amount">Сумма инвестиций (₽) <span aria-hidden="true">*</span></label>
+          <input type="number" id="asset-amount" name="amount" placeholder="10000" min="100" required aria-describedby="error-amount">
+          <span class="error-msg" id="error-amount" aria-live="polite"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="broker-email">Email брокера для отчёта <span aria-hidden="true">*</span></label>
+          <input type="email" id="broker-email" name="email" placeholder="investor@example.ru" required aria-describedby="error-email">
+          <span class="error-msg" id="error-email" aria-live="polite"></span>
+        </div>
+
+        <div class="modal__footer">
+          <button type="button" id="cancel-modal-btn" class="btn btn--secondary">Отмена</button>
+          <button type="submit" class="btn btn--primary">Сохранить актив</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
